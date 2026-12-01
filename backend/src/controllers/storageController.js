@@ -3,11 +3,14 @@ const Storage = require('../models/Storage');
 // 1. सभी पैक्स व कोल्ड स्टोरेज प्राप्त करें
 exports.getAllStorage = async (req, res) => {
   try {
-    const { district, type, crop } = req.query;
+    const { district, block, type, crop } = req.query;
     let query = {};
 
     if (district) {
       query.district = new RegExp(district, 'i');
+    }
+    if (block) {
+      query.block = new RegExp(block, 'i');
     }
     if (type) {
       query.type = type;

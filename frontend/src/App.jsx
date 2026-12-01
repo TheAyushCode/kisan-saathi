@@ -25,6 +25,7 @@ function App() {
   const [error, setError] = useState('');
 
   const [selectedDistrict, setSelectedDistrict] = useState('');
+  const [selectedBlock, setSelectedBlock] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('');
 
   const [selectedItemForBooking, setSelectedItemForBooking] = useState(null);
@@ -37,7 +38,7 @@ function App() {
     if (activeTab === 'machines' || activeTab === 'storage') {
       loadData();
     }
-  }, [activeTab, selectedDistrict, selectedCategory]);
+  }, [activeTab, selectedDistrict, selectedBlock, selectedCategory]);
 
   const loadData = async () => {
     setLoading(true);
@@ -45,6 +46,7 @@ function App() {
     try {
       const params = {};
       if (selectedDistrict) params.district = selectedDistrict;
+      if (selectedBlock) params.block = selectedBlock;
       if (selectedCategory) params.type = selectedCategory;
 
       if (activeTab === 'machines') {
@@ -63,18 +65,23 @@ function App() {
 
   const handleResetFilters = () => {
     setSelectedDistrict('');
+    setSelectedBlock('');
     setSelectedCategory('');
   };
 
   const handleVoiceCommand = ({ district, tab, category }) => {
     if (tab) setActiveTab(tab);
-    if (district) setSelectedDistrict(district);
+    if (district) {
+      setSelectedDistrict(district);
+      setSelectedBlock('');
+    }
     if (category) setSelectedCategory(category);
   };
 
   const handleNavigateToStorageFromMandi = (district) => {
     setSelectedCategory('');
     setSelectedDistrict(district);
+    setSelectedBlock('');
     setActiveTab('storage');
   };
 
@@ -207,6 +214,8 @@ function App() {
               activeTab={activeTab}
               selectedDistrict={selectedDistrict}
               setSelectedDistrict={setSelectedDistrict}
+              selectedBlock={selectedBlock}
+              setSelectedBlock={setSelectedBlock}
               selectedCategory={selectedCategory}
               setSelectedCategory={setSelectedCategory}
               onReset={handleResetFilters}

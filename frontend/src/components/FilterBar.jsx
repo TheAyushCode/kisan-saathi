@@ -1,16 +1,6 @@
 import React from 'react';
-import { Search, MapPin, Filter, RotateCcw } from 'lucide-react';
-
-const BIHAR_DISTRICTS = [
-  'Araria', 'Arwal', 'Aurangabad', 'Banka', 'Begusarai', 
-  'Bhagalpur', 'Bhojpur', 'Buxar', 'Darbhanga', 'East Champaran (Motihari)', 
-  'Gaya', 'Gopalganj', 'Jamui', 'Jehanabad', 'Kaimur (Bhabhua)', 
-  'Katihar', 'Khagaria', 'Kishanganj', 'Lakhisarai', 'Madhepura', 
-  'Madhubani', 'Munger', 'Muzaffarpur', 'Nalanda (Bihar Sharif)', 'Nawada', 
-  'Patna', 'Purnia', 'Rohtas (Sasaram)', 'Saharsa', 'Samastipur', 
-  'Saran (Chhapra)', 'Sheikhpura', 'Sheohar', 'Sitamarhi', 'Siwan', 
-  'Supaul', 'Vaishali (Hajipur)', 'West Champaran (Bettiah)'
-];
+import { MapPin, Filter, RotateCcw, Building2 } from 'lucide-react';
+import { BIHAR_DISTRICTS, BIHAR_DISTRICT_BLOCKS } from '../data/biharDistrictBlocks';
 
 const MACHINE_TYPES = [
   'Tractor (ट्रैक्टर)', 
@@ -31,13 +21,22 @@ const FilterBar = ({
   activeTab, 
   selectedDistrict, 
   setSelectedDistrict, 
+  selectedBlock,
+  setSelectedBlock,
   selectedCategory, 
   setSelectedCategory,
   onReset 
 }) => {
+  const availableBlocks = selectedDistrict ? (BIHAR_DISTRICT_BLOCKS[selectedDistrict] || []) : [];
+
+  const handleDistrictChange = (e) => {
+    setSelectedDistrict(e.target.value);
+    setSelectedBlock(''); // नया ज़िला चुनने पर पुराना प्रखंड रीसेट करें
+  };
+
   return (
     <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 mb-6">
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+      <div className={`grid grid-cols-1 sm:grid-cols-2 ${selectedDistrict ? 'lg:grid-cols-4' : 'lg:grid-cols-3'} gap-3`}>
         {/* ज़िला फ़िल्टर */}
         <div>
           <label className="text-xs font-semibold text-slate-700 flex items-center gap-1.5 mb-1.5">
@@ -46,7 +45,7 @@ const FilterBar = ({
           </label>
           <select
             value={selectedDistrict}
-            onChange={(e) => setSelectedDistrict(e.target.value)}
+            onChange={handleDistrictChange}
             className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:bg-white transition-all"
           >
             <option value="">सभी 38 ज़िले</option>
@@ -57,6 +56,28 @@ const FilterBar = ({
             ))}
           </select>
         </div>
+
+        {/* प्रखंड फ़िल्टर (ज़िला चुनने के बाद दिखेगा) */}
+        {selectedDistrict && (
+          <div className="animate-in fade-in duration-200">
+            <label className="text-xs font-semibold text-slate-700 flex items-center gap-1.5 mb-1.5">
+              <Building2 className="w-3.5 h-3.5 text-emerald-600" />
+              प्रखंड चुनें (Block)
+            </label>
+            <select
+              value={selectedBlock}
+              onChange={(e) => setSelectedBlock(e.target.value)}
+              className="w-full bg-emerald-50/60 border border-emerald-300 rounded-xl px-3 py-2 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:bg-white transition-all"
+            >
+              <option value="">सभी प्रखंड ({availableBlocks.length})</option>
+              {availableBlocks.map((blk) => (
+                <option key={blk} value={blk}>
+                  {blk}
+                </option>
+              ))}
+            </select>
+          </div>
+        )}
 
         {/* श्रेणी फ़िल्टर (मशीन प्रकार / गोदाम प्रकार) */}
         <div>

@@ -1,13 +1,16 @@
 const Machine = require('../models/Machine');
 
-// 1. सभी मशीनें प्राप्त करें (जिले और प्रकार के अनुसार फ़िल्टर के साथ)
+// 1. सभी मशीनें प्राप्त करें (जिले, प्रखंड और प्रकार के अनुसार फ़िल्टर के साथ)
 exports.getAllMachines = async (req, res) => {
   try {
-    const { district, type, isSubsidized } = req.query;
+    const { district, block, type, isSubsidized } = req.query;
     let query = { isAvailable: true };
 
     if (district) {
       query.district = new RegExp(district, 'i');
+    }
+    if (block) {
+      query.block = new RegExp(block, 'i');
     }
     if (type) {
       query.type = type;
